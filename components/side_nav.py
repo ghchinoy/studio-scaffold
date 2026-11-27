@@ -11,47 +11,69 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Side navigation component and route/theme handlers."""
+
+import logging
+from collections.abc import Iterator
+
 import mesop as me
+
 from state.state import AppState
 from styles.styles import (
-    SIDENAV_MAX_WIDTH,
-    SIDENAV_MIN_WIDTH,
     _FANCY_TEXT_GRADIENT,
     DEFAULT_MENU_STYLE,
+    SIDENAV_MAX_WIDTH,
+    SIDENAV_MIN_WIDTH,
 )
 
+logger = logging.getLogger(__name__)
 
 page_json = [
     {"display": "Home", "icon": "home", "route": "/"},
     {"display": "Another", "icon": "looks_two", "route": "/another"},
-    #{"display": "Gemini", "icon": "auto_awesome", "route": "/gemini"},
-    #{"id": 10, "display": "Settings", "icon": "settings", "route": "/settings", "align": "bottom", },
+    # {"display": "Gemini", "icon": "auto_awesome", "route": "/gemini"},
 ]
 
-def on_sidenav_menu_click(e: me.ClickEvent):  # pylint: disable=unused-argument
-    """Side navigation menu click handler"""
+MENU_BOTTOM = me.Style(
+    display="flex",
+    flex_direction="column",
+    position="absolute",
+    bottom=8,
+    align_content="left",
+)
+
+
+def on_sidenav_menu_click(e: me.ClickEvent) -> None:
+    """Toggle the expanded/collapsed state of the side navigation."""
+    del e  # Unused.
     state = me.state(AppState)
     state.sidenav_open = not state.sidenav_open
 
-def navigate_to(e: me.ClickEvent):
-    """navigate to a specific page"""
+
+def navigate_to(e: me.ClickEvent) -> Iterator[None]:
+    """Navigate to the page corresponding to the clicked menu item index."""
     s = me.state(AppState)
     idx = int(e.key)
-    print(f"idx: {idx}")
-    if idx > len(page_json):
-        print(f"requested {idx}, but not in list (len: {len(page_json)})")
+    logger.debug("Side nav index clicked: %d", idx)
+    if idx < 0 or idx >= len(page_json):
+        logger.warning(
+            "Requested page index %d is out of range (len=%d)",
+            idx,
+            len(page_json),
+        )
         return
     page = page_json[idx]
-    print(f"navigating to: {page}")
+    logger.debug("Navigating to: %s", page)
     s.current_page = page["route"]
     me.navigate(s.current_page)
     yield
 
+
 @me.component
-def sidenav(current_page: str):
-    """Render side navigation"""
+def sidenav(current_page: str = "") -> None:
+    """Render the collapsible side navigation bar."""
+    del current_page  # Unused.
     app_state = me.state(AppState)
-    #print(f"received current page: {current_page}")
 
     with me.sidenav(
         opened=True,
@@ -90,15 +112,13 @@ def sidenav(current_page: str):
                 menu_item(
                     idx, page["icon"], page["display"], not app_state.sidenav_open
                 )
-            # settings & theme toggle
             with me.box(style=MENU_BOTTOM):
                 theme_toggle_icon(
                     9,
-                    "light_mode",
                     "Theme",
                     not app_state.sidenav_open,
                 )
-                #menu_item(10, "settings", "Settings", not app_state.sidenav_open)
+
 
 def menu_item(
     key: int,
@@ -106,9 +126,9 @@ def menu_item(
     text: str,
     minimized: bool = True,
     content_style: me.Style = DEFAULT_MENU_STYLE,
-):
-    """render menu item"""
-    if minimized:  # minimized
+) -> None:
+    """Render a navigation menu item in minimized or expanded layout."""
+    if minimized:
         with me.box(
             style=me.Style(
                 display="flex",
@@ -125,8 +145,7 @@ def menu_item(
             ):
                 with me.tooltip(message=text):
                     me.icon(icon=icon)
-
-    else:  # expanded
+    else:
         with me.content_button(
             key=str(key),
             on_click=navigate_to,
@@ -144,8 +163,9 @@ def menu_item(
                 me.text(text)
 
 
-def toggle_theme(e: me.ClickEvent):  # pylint: disable=unused-argument
-    """Toggle theme event"""
+def toggle_theme(e: me.ClickEvent) -> None:
+    """Toggle between light and dark theme modes."""
+    del e  # Unused.
     s = me.state(AppState)
     if me.theme_brightness() == "light":
         me.set_theme_mode("dark")
@@ -155,10 +175,9 @@ def toggle_theme(e: me.ClickEvent):  # pylint: disable=unused-argument
         s.theme_mode = "light"
 
 
-def theme_toggle_icon(key: int, icon: str, text: str, min: bool = True):
-    """Theme toggle icon"""
-    # THEME_TOGGLE_STYLE = me.Style(position="absolute", bottom=50, align_content="left")
-    if min:  # minimized
+def theme_toggle_icon(key: int, text: str, minimized: bool = True) -> None:
+    """Render the light/dark theme toggle button."""
+    if minimized:
         with me.box(
             style=me.Style(
                 display="flex",
@@ -170,19 +189,16 @@ def theme_toggle_icon(key: int, icon: str, text: str, min: bool = True):
             with me.content_button(
                 key=str(key),
                 on_click=toggle_theme,
-                # style=THEME_TOGGLE_STYLE,
                 type="icon",
             ):
                 with me.tooltip(message=text):
                     me.icon(
                         "light_mode" if me.theme_brightness() == "dark" else "dark_mode"
                     )
-
-    else:  # expanded
+    else:
         with me.content_button(
             key=str(key),
             on_click=toggle_theme,
-            # style=THEME_TOGGLE_STYLE,
         ):
             with me.box(
                 style=me.Style(
@@ -198,12 +214,3 @@ def theme_toggle_icon(key: int, icon: str, text: str, min: bool = True):
                 me.text(
                     "Light mode" if me.theme_brightness() == "dark" else "Dark mode"
                 )
-
-
-MENU_BOTTOM = me.Style(
-    display="flex",
-    flex_direction="column",
-    position="absolute",
-    bottom=8,
-    align_content="left",
-)

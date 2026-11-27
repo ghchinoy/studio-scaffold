@@ -11,14 +11,17 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Shared Mesop application state."""
 
 import mesop as me
 
 
 @me.stateclass
 class AppState:
-    """Mesop Application State"""
-    sidenav_open: bool = False
+    """Shared Mesop application state across pages."""
 
+    sidenav_open: bool = False
+    current_page: str = "/"
+    theme_mode: str = "system"
     name: str = "no name"
     greeting: str = ""

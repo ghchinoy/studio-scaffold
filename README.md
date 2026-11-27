@@ -1,19 +1,38 @@
 # Studio Scaffold for Mesop
 
+A starter scaffold for multi-page, Studio-style web apps built with [Mesop](https://google.github.io/mesop/) and Python.
 
-Mesop scaffold for Studio style apps.
+It demonstrates a clean layout pattern with:
 
-This is an example of a multi-page Mesop UX application, where:
+- Shared application state (`AppState`) alongside per-page local state (`PageState`)
+- Reusable Mesop custom components for a collapsible side navigation bar, header, and page frame
+- Light/dark theme toggling and an optional [Google GenAI](https://googleapis.github.io/python-genai/) Gemini page
 
-* individual pages have their own state management while also having access to an application state
-* Mesop custom components are used to facility app scaffolding, with side navigation and header
+![Studio Scaffold walkthrough](./assets/example.gif)
 
+## Quick Start
 
-![](./assets/example.gif)
+### Prerequisites
 
-## Open in Firebase Studio (nee Project IDX)
+- Python **3.13+** (see `.python-version`)
+- [uv](https://docs.astral.sh/uv/) for dependency and virtual environment management
 
-Firebase Studio is an entirely web-based, integrated development environment. Firebase Studio can help you build and deploy applications in various tech stacks. To open this project in Firebase Studio, select the button below.
+### Install and Run
+
+```bash
+git clone https://github.com/ghchinoy/studio-scaffold.git
+cd studio-scaffold
+uv sync
+uv run mesop main.py
+```
+
+Open `http://localhost:32123` in your browser to explore the app.
+
+> Prefer plain `pip`? Create a Python 3.13+ virtualenv and run `pip install -r requirements.txt && mesop main.py`.
+
+## Open in Firebase Studio (née Project IDX)
+
+Launch a preconfigured cloud workspace directly in [Firebase Studio](https://studio.firebase.google.com/):
 
 <a href="https://studio.firebase.google.com/new?template=https%3A%2F%2Fgithub.com%2Fghchinoy%2Fstudio-scaffold">
   <picture>
@@ -30,64 +49,66 @@ Firebase Studio is an entirely web-based, integrated development environment. Fi
   </picture>
 </a>
 
-## Local development
+## Enable the Optional Gemini Page
 
-### Prerequisites
+This scaffold ships with two pages active (`Home` and `Another`) and a third page powered by Vertex AI / Gemini commented out.
 
-A python virtual environment, with required packages installed.
+### 1. Authenticate and Configure `.env`
 
-Using [uv](https://github.com/astral-sh/uv):
+Authenticate with Google Cloud Application Default Credentials:
 
-```
-# create a virtual environment
-uv sync
-# activate the virtual environment
-source .venv/bin/activate
-# install the requirements
-uv pip install -r requirements.txt
+```bash
+gcloud auth application-default login
 ```
 
+Create a `.env` file in the repository root (obtain your project ID via `gcloud config get project`):
 
-## Mesop scaffold app
-
-
-### Start the app
-
-
-Start the app to explore
-
-```
-mesop main.py
-```
-
-## Enable the Gemini Page
-
-This scaffold comes with two pages enabled, and a third page that uses Gemini, is commented out. To use it, you'll have to set a Google Cloud Project.
-
-### Create an .env file
-
-This app uses Gemini, so you'll also need to create a `.env` file with the following:
-
-```
+```dotenv
 PROJECT_ID=YOUR_PROJECT_ID
 LOCATION=us-central1
-MODEL_ID=gemini-2.0-flash-exp
+MODEL_ID=gemini-2.5-flash
 ```
 
-Your GCP Project ID can be obtained via `gcloud config get project`
+### 2. Uncomment the Route and Navigation Entry
 
-### Uncomment references to Page & Side Nav
+1. In `main.py`, uncomment:
+   - Line 23: `# from pages.gemini2 import gemini_page_content`
+   - Lines 54–63: the `@me.page(path="/gemini", ...)` definition for `gemini_page`
+2. In `components/side_nav.py`, uncomment:
+   - Line 34: `# {"display": "Gemini", "icon": "auto_awesome", "route": "/gemini"},`
 
-In `main.py`, uncomment:
+## Local Development & Testing
 
-* line 21, `#from pages.gemini2 import gemini_page_content`
-* lines 51-60, the mesop page definition for the Gemini page.
+```bash
+# Run lint and format checks
+uv run ruff check .
+uv run ruff format --check .
 
-In `components/side_nav.py`, uncomment the entry in the `page_json` list. This will render the page in the side navigation menu.
+# Run the test suite
+uv run pytest
 
-* line 27, `{"display": "Gemini", "icon": "auto_awesome", "route": "/gemini"},`
+# Regenerate requirements.txt after updating pyproject.toml / uv.lock
+uv export --no-dev --no-hashes --format requirements-txt -o requirements.txt
+```
 
+## Production & Deployment
 
-# Disclaimer
+A `Procfile` is included for Cloud Run / Buildpacks / Gunicorn deployments:
+
+```bash
+uv run gunicorn --bind :8080 main:me
+```
+
+For Firebase Studio template bootstrapping, see `.idx/dev.nix`, `idx-template.json`, and `devserver.sh`.
+
+## Contributing
+
+Contributions are welcome via GitHub pull requests. Please review [CONTRIBUTING.md](CONTRIBUTING.md) (including the Google CLA and community guidelines) before opening a PR, and make sure `uv run ruff check .` and `uv run pytest` pass.
+
+## License
+
+Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details.
+
+## Disclaimer
 
 This is not an official Google project.

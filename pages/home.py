@@ -11,32 +11,41 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Home page content and local state handlers."""
+
+from collections.abc import Iterator
+
 import mesop as me
-from state.state import AppState
+
 from components.header import header
+from state.state import AppState
 
 
 @me.stateclass
 class PageState:
-    """ Local Page State"""
+    """Local page state for the home page input."""
+
     temp_name: str = ""
 
 
-def on_blur_set_name(e: me.InputBlurEvent):
-    """input handler"""
+def on_blur_set_name(e: me.InputBlurEvent) -> None:
+    """Store the input field value in local page state on blur."""
     state = me.state(PageState)
     state.temp_name = e.value
 
-def on_click_change_name(e: me.ClickEvent):  # pylint: disable=unused-argument
-    """change name button handler"""
+
+def on_click_change_name(e: me.ClickEvent) -> Iterator[None]:
+    """Apply the pending name to shared AppState and reset any cached greeting."""
+    del e  # Unused.
     state = me.state(PageState)
     app_state = me.state(AppState)
     app_state.name = state.temp_name
-    app_state.greeting = ""  # reset greeting
+    app_state.greeting = ""
     yield
 
-def home_page_content(app_state: me.state):
-    """Home Page"""
+
+def home_page_content(app_state: AppState) -> None:
+    """Render the home page content."""
     with me.box(
         style=me.Style(
             display="flex",

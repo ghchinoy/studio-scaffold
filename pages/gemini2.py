@@ -11,66 +11,79 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Optional Gemini page powered by the Google GenAI SDK."""
 
-from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_exception_type
-
+import logging
+from functools import lru_cache
 
 import mesop as me
-
-from google.genai.types import (
-    GenerateContentConfig,
+from google import genai
+from google.genai.types import GenerateContentConfig
+from tenacity import (
+    retry,
+    retry_if_exception_type,
+    stop_after_attempt,
+    wait_exponential,
 )
 
 from components.header import header
 from set_up.model_setup import ModelSetup
 from state.state import AppState
 
+logger = logging.getLogger(__name__)
 
-client, model_id = ModelSetup.init()
-MODEL_ID = model_id
+
+@lru_cache(maxsize=1)
+def _get_client_and_model() -> tuple[genai.Client, str]:
+    """Lazily initialize and cache the Vertex AI GenAI client and model ID."""
+    return ModelSetup.init()
 
 
 @retry(
-    wait=wait_exponential(multiplier=1, min=1, max=10),  # Exponential backoff (1s, 2s, 4s... up to 10s)
-    stop=stop_after_attempt(3),  # Stop after 3 attempts
-    retry=retry_if_exception_type(Exception), # Retry on all exceptions
-    reraise=True # re-raise the last exception if all retries fail
+    wait=wait_exponential(multiplier=1, min=1, max=10),
+    stop=stop_after_attempt(3),
+    retry=retry_if_exception_type(Exception),
+    reraise=True,
 )
 def say_something_nice(name: str) -> str:
-    """Says something nice about a given name using Gemini."""
-    
+    """Generate a friendly greeting for the given name using Gemini."""
     app_state = me.state(AppState)
     if app_state.greeting:
         return app_state.greeting
 
+    client, model_id = _get_client_and_model()
+    prompt = (
+        f"Say something nice about {name}; they are testing you, Gemini, and "
+        "you appreciate this! Please make it a few sentences. You may address "
+        "them by name."
+    )
     try:
         response = client.models.generate_content(
-            model=MODEL_ID,
-            contents=f"say something nice about {name}, they're testing you, gemini 2.0, and you appreciate this! please make it a few sentences. You may address them by name.",
+            model=model_id,
+            contents=prompt,
             config=GenerateContentConfig(
                 response_modalities=["TEXT"],
             ),
         )
-        app_state.greeting = response.text
-        print(f"success! {response.text}")
-        return response.text
-    except Exception as e:
-        print(f"error: {e}")
-        raise  # Re-raise the exception for tenacity to handle
+        greeting = response.text or ""
+        app_state.greeting = greeting
+        logger.debug("Generated greeting: %s", greeting)
+        return greeting
+    except Exception:
+        logger.exception("Error generating greeting from Gemini.")
+        raise
 
-    return "oops, couldn't be nice" # this line is unreachable now
 
-
-def clear_greeting_and_refresh(e: me.ClickEvent):  # pylint: disable=unused-argument
-    """Clears the greeting and refreshes the greeting"""
+def clear_greeting_and_refresh(e: me.ClickEvent) -> None:
+    """Clear the cached greeting and request a fresh response."""
+    del e  # Unused.
     app_state = me.state(AppState)
-    app_state.greeting = None
+    app_state.greeting = ""
     say_something_nice(app_state.name)
 
 
-def gemini_page_content(app_state: me.state):
-    """Gemini 2.0 Flash Mesop Page"""
-
+def gemini_page_content(app_state: AppState) -> None:
+    """Render the Gemini page content."""
     with me.box(
         style=me.Style(
             display="flex",
@@ -94,7 +107,7 @@ def gemini_page_content(app_state: me.state):
                     flex_direction="column",
                 )
             ):
-                header("Gemini 2.0 Flash", "auto_awesome")
+                header("Gemini", "auto_awesome")
 
                 with me.box(
                     on_click=clear_greeting_and_refresh,

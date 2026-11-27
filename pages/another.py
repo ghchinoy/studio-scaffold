@@ -11,19 +11,18 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Secondary example page demonstrating shared AppState."""
+
 import mesop as me
 
 from components.header import header
-from components.page_scaffold import (
-    page_scaffold,
-    page_frame,
-)
+from components.page_scaffold import page_frame, page_scaffold
+from state.state import AppState
 
 
-def another_content(app_state: me.state):
-    """Another Mesop Page"""
+def another_content(app_state: AppState) -> None:
+    """Render the secondary page content."""
     with page_scaffold():  # pylint: disable=not-context-manager
         with page_frame():
             header("Another Page", "looks_two")
-
             me.text(f"Hello, {app_state.name}!")

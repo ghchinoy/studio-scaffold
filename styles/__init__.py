@@ -1,0 +1,1 @@
+"""Shared Mesop style constants."""

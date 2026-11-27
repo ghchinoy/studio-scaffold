@@ -11,9 +11,12 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Page scaffold and frame layout components."""
+
 import mesop as me
-from state.state import AppState
+
 from components.side_nav import sidenav
+from state.state import AppState
 from styles.styles import (
     MAIN_COLUMN_STYLE,
     PAGE_BACKGROUND_PADDING_STYLE,
@@ -24,9 +27,8 @@ from styles.styles import (
 
 
 @me.content_component
-def page_scaffold():
-    """page scaffold component"""
-
+def page_scaffold() -> None:
+    """Render the top-level page scaffold with persistent side navigation."""
     app_state = me.state(AppState)
 
     sidenav("")
@@ -53,8 +55,8 @@ def page_scaffold():
 
 
 @me.content_component
-def page_frame():
-    """Page Frame"""
+def page_frame() -> None:
+    """Render standard column, background, and padding wrappers for page content."""
     with me.box(style=MAIN_COLUMN_STYLE):
         with me.box(style=PAGE_BACKGROUND_STYLE):
             with me.box(style=PAGE_BACKGROUND_PADDING_STYLE):

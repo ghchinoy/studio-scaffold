@@ -11,21 +11,21 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
+"""Header component for Studio Scaffold pages."""
+
 import mesop as me
 
 
 @me.component
-def header(title: str, icon: str):
-    """Header component"""
+def header(title: str, icon: str) -> None:
+    """Render a page header with a Material icon and title."""
     with me.box(
         style=me.Style(
             display="flex",
             justify_content="space-between",
         )
     ):
-        with me.box(
-            style=me.Style(display="flex", flex_direction="row", gap=5)
-        ):
+        with me.box(style=me.Style(display="flex", flex_direction="row", gap=5)):
             me.icon(icon=icon)
             me.text(
                 title,
