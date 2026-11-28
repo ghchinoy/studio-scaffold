@@ -108,7 +108,7 @@ For Firebase Studio template bootstrapping, see `.idx/dev.nix`, `idx-template.js
 
 ## Contributing
 
-Contributions are welcome via GitHub pull requests. Please review [CONTRIBUTING.md](CONTRIBUTING.md) (including the Google CLA and community guidelines) before opening a PR, and make sure `uv run ruff check .` and `uv run pytest` pass.
+Pull requests are no longer accepted as this repository is winding down toward maintenance mode. GitHub issues remain open for bug/security reports and migration questions — see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
 
 ## License
 

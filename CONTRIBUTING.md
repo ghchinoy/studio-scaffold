@@ -1,33 +1,17 @@
-# How to Contribute
+# Contributing
 
-We'd love to accept your patches and contributions to this project.
+> [!NOTE]
+> **Pull Requests Are No Longer Accepted:** This repository is winding down toward maintenance mode following the deprecation of [Mesop](https://mesop-dev.github.io/mesop/). We are no longer accepting pull requests.
 
-## Before you begin
+## Reporting Issues
 
-### Sign our Contributor License Agreement
+GitHub issues are still welcome for:
 
-Contributions to this project must be accompanied by a
-[Contributor License Agreement](https://cla.developers.google.com/about) (CLA).
-You (or your employer) retain the copyright to your contribution; this simply
-gives us permission to use and redistribute your contributions as part of the
-project.
+- Security reports or critical bugs affecting existing reference code
+- Questions about migrating off Mesop (see also the [`mesop-to-lit` Agent Skill](https://github.com/GoogleCloudPlatform/genmedia-creative-studio/tree/main/experiments/mesop-to-lit-skill))
 
-If you or your current employer have already signed the Google CLA (even if it
-was for a different project), you probably don't need to do it again.
+Please note that new feature requests or enhancements for Mesop are unlikely to be implemented.
 
-Visit <https://cla.developers.google.com/> to see your current agreements or to
-sign a new one.
+## Community Guidelines
 
-### Review our Community Guidelines
-
-This project follows [Google's Open Source Community
-Guidelines](https://opensource.google/conduct/).
-
-## Contribution process
-
-### Code Reviews
-
-All submissions, including submissions by project members, require review. We
-use GitHub pull requests for this purpose. Consult
-[GitHub Help](https://help.github.com/articles/about-pull-requests/) for more
-information on using pull requests.
+This project follows [Google's Open Source Community Guidelines](https://opensource.google/conduct/).
