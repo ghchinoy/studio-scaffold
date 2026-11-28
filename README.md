@@ -1,5 +1,10 @@
 # Studio Scaffold for Mesop
 
+> [!WARNING]
+> **Maintenance Mode:** [Mesop](https://google.github.io/mesop/) is deprecated and in maintenance mode. This scaffold remains available as a reference for existing Mesop applications, but is not recommended for new projects.
+>
+> **Migrating off Mesop?** Use the [`mesop-to-lit` Agent Skill](https://github.com/GoogleCloudPlatform/genmedia-creative-studio/tree/main/experiments/mesop-to-lit-skill) to assess and port Mesop apps (including apps built from this scaffold) to **FastAPI + Lit + Vite + Web Awesome** (or Material 3).
+
 A starter scaffold for multi-page, Studio-style web apps built with [Mesop](https://google.github.io/mesop/) and Python.
 
 It demonstrates a clean layout pattern with:
